@@ -156,6 +156,20 @@
     .chip { border: 1px solid #b6c9be; background: white; color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: .84rem; }
     .chip:hover { background: var(--pale); }
     .chip.active { background: var(--green); border-color: var(--green); color: white; font-weight: 600; }
+    .visit-type-box { border: 2px solid var(--green); border-radius: 12px; background: var(--pale); padding: 14px 16px; margin: 0 0 18px; }
+    .visit-type-box label { font-weight: 700; display: block; margin-bottom: 8px; }
+    .visit-type-box select { width: 100%; font-size: 1rem; }
+    .visit-type-help { margin: 8px 0 0; font-size: .8rem; color: var(--muted); }
+    .step-hidden { display: none !important; }
+    .step-bar { margin: 4px 0 12px; }
+    .step-bar-title { font-size: .85rem; font-weight: 700; color: var(--green-2); margin-bottom: 8px; }
+    .step-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #b6c9be; background: white; color: var(--muted); font-size: .75rem; font-weight: 700; padding: 0; cursor: pointer; }
+    .step-dot.done { background: var(--pale); border-color: var(--green-2); color: var(--green-2); }
+    .step-dot.current { background: var(--green); border-color: var(--green); color: white; }
+    .step-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+    .step-nav .btn { min-width: 130px; }
+    @media print { .step-hidden { display: block !important; } .step-bar, .step-nav { display: none !important; } }
     .card-progress { font-size: .8rem; font-weight: 600; color: var(--green-2); }
     /* Photos (camera / gallery) */
     .photo-block { margin-top: 14px; border-top: 1px dashed #d8e0dc; padding-top: 12px; }
@@ -334,6 +348,15 @@
           <h1 id="dynamicReportTitle">RAPORO Y’UBUKANGURAMBAGA</h1>
           <p id="dynamicReportSubtitle">Umutwe wa raporo wihindura mu buryo bwikora hashingiwe ku bwoko bw’uruzinduko wahisemo.</p>
         </div>
+        <div class="visit-type-box">
+          <label for="visitType">1. Hitamo ubwoko bw’uruzinduko mbere ya byose <span class="hint">Ibisabwa</span></label>
+          <select id="visitType" name="visitType">
+            <option value="Mobilization">Mobilization — Ubukangurambaga / Sensitization</option>
+            <option value="Monitoring">Monitoring — Ubugenzuzi / Gukurikirana</option>
+            <option value="Follow-up">Follow-up — Gusubira gukurikirana / Gusubira gusura</option>
+          </select>
+          <p class="visit-type-help">Ubu bwoko ni bwo buhindura umutwe wa raporo, memo n’ibibazo bikurikira.</p>
+        </div>
         <div class="section-heading"><span class="letter">A</span><div><h2>Amakuru y’Uruzinduko n’Ubutegetsi</h2><p>Administrative Details</p></div></div>
         <div class="grid three">
           <div class="field"><label for="reportNumber">Nomero ya raporo</label><input id="reportNumber" name="reportNumber" readonly></div>
@@ -343,16 +366,6 @@
         <div class="grid two" style="margin-top:14px;">
           <div class="field"><label for="staffName">Umukozi wakoze uruzinduko <span class="hint">Ibisabwa</span></label><input id="staffName" name="staffName" autocomplete="name"></div>
           <div class="field"><label for="staffRole">Umwanya / Inshingano y’umukozi</label><input id="staffRole" name="staffRole"></div>
-        </div>
-        <div class="grid" style="margin-top:14px;">
-          <div class="field wide">
-            <label for="visitType">Ubwoko bw’uruzinduko <span class="hint">Ibisabwa (Ubukangurambaga / Ubugenzuzi / Gusubira gukurikirana)</span></label>
-            <select id="visitType" name="visitType">
-              <option value="Mobilization">Mobilization — Ubukangurambaga / Sensitization</option>
-              <option value="Monitoring">Monitoring — Ubugenzuzi / Gukurikirana</option>
-              <option value="Follow-up">Follow-up — Gusubira gukurikirana / Gusubira gusura</option>
-            </select>
-          </div>
         </div>
       </section>
 
@@ -1021,7 +1034,7 @@
                 const chip = document.createElement("button");
                 chip.type = "button";
                 chip.className = "chip" + (i === sampleIdx ? " active" : "");
-                chip.textContent = "Icyitegererezo " + (i + 1);
+                chip.textContent = "Icyitegererezo " + (i + 1) + (samples[i].label ? " · " + samples[i].label : "");
                 chip.addEventListener("click", () => { sampleIdx = i; d.sampleIndex = String(i); mountAll(); });
                 picker.append(chip);
               });
@@ -1034,6 +1047,7 @@
           }
           visible().forEach((spec, i) => mount.append(buildField(spec, i + 1)));
           refreshProgress();
+          if (card._steps) card._steps.refresh();
         }
         mountAll();
       }
@@ -1056,6 +1070,7 @@
           } else if (type === "Monitoring") {
             formFieldsHtml = `
               <div class="rich-mount"></div>
+              <div class="step-block" data-title="Ibipimo by’ubworozi">
               <h4 style="margin:16px 0 8px;color:var(--green);">Ibipimo by'ubworozi (niba bihura n'uyu muhigo)</h4>
               <div class="grid three">
                 <div class="field"><label>Itariki y’intanga</label><input type="date" data-key="inseminationDate" value="${esc(d.inseminationDate || '')}"></div>
@@ -1068,25 +1083,36 @@
                 <div class="field"><label>Ububiko bw’amakuru (records)</label><input data-key="records" value="${esc(d.records || '')}"></div>
                 <div class="field"><label>Isuku n'ikiraro</label><input data-key="hygiene" value="${esc(d.hygiene || '')}"></div>
               </div>
+              </div>
             `;
           } else {
             // Follow-up
             formFieldsHtml = `
-              <div class="grid">
-                <div class="field"><label>Raporo y’ubushize (No n’itariki)</label><input data-key="previousReport" placeholder="Urugero: Monitoring No 12 yo ku wa 15/10/2026" value="${esc(d.previousReport || '')}"></div>
-                <div class="field"><label>Yashyizwe mu bikorwa? (Yego / Igice / Oya)</label>
-                  <select data-key="implementationStatus">
-                    <option value="">Hitamo imimerere</option>
-                    <option value="Yego" ${d.implementationStatus === 'Yego' ? 'selected' : ''}>Yego (Yashyizwe mu bikorwa)</option>
-                    <option value="Igice" ${d.implementationStatus === 'Igice' ? 'selected' : ''}>Igice (Yashyizwe mu bikorwa igice)</option>
-                    <option value="Oya" ${d.implementationStatus === 'Oya' ? 'selected' : ''}>Oya (Ntiyashyizwe mu bikorwa)</option>
-                  </select>
+              <div class="step-block" data-title="Raporo y’ubushize n’imimerere">
+                <div class="grid">
+                  <div class="field"><label>Raporo y’ubushize (No n’itariki)</label><input data-key="previousReport" placeholder="Urugero: Monitoring No 12 yo ku wa 15/10/2026" value="${esc(d.previousReport || '')}"></div>
+                  <div class="field"><label>Yashyizwe mu bikorwa? (Yego / Igice / Oya)</label>
+                    <select data-key="implementationStatus">
+                      <option value="">Hitamo imimerere</option>
+                      <option value="Yego" ${d.implementationStatus === 'Yego' ? 'selected' : ''}>Yego (Yashyizwe mu bikorwa)</option>
+                      <option value="Igice" ${d.implementationStatus === 'Igice' ? 'selected' : ''}>Igice (Yashyizwe mu bikorwa igice)</option>
+                      <option value="Oya" ${d.implementationStatus === 'Oya' ? 'selected' : ''}>Oya (Ntiyashyizwe mu bikorwa)</option>
+                    </select>
+                  </div>
                 </div>
-                <div class="field wide"><label>Inama yatanzwe ubushize</label><textarea data-key="previousRecommendation">${esc(d.previousRecommendation || '')}</textarea></div>
-                <div class="field wide"><label>Impamvu niba itarakozwe cyangwa yakozwe igice</label><textarea data-key="notImplementedReason">${esc(d.notImplementedReason || '')}</textarea></div>
-                <div class="field wide"><label>Ibyemeranyijweho bishya (igikorwa gishya)</label><textarea data-key="newAction">${esc(d.newAction || '')}</textarea></div>
-                <div class="field"><label>Ushinzwe</label><input data-key="actionOwner" value="${esc(d.actionOwner || '')}"></div>
-                <div class="field"><label>Deadline (Igihe ntarengwa)</label><input type="date" data-key="actionDeadline" value="${esc(d.actionDeadline || '')}"></div>
+              </div>
+              <div class="step-block" data-title="Inama yatanzwe ubushize">
+                <div class="grid"><div class="field wide"><label>Inama yatanzwe ubushize</label><textarea data-key="previousRecommendation">${esc(d.previousRecommendation || '')}</textarea></div></div>
+              </div>
+              <div class="step-block" data-title="Impamvu niba itarakozwe">
+                <div class="grid"><div class="field wide"><label>Impamvu niba itarakozwe cyangwa yakozwe igice</label><textarea data-key="notImplementedReason">${esc(d.notImplementedReason || '')}</textarea></div></div>
+              </div>
+              <div class="step-block" data-title="Ibyemeranyijweho bishya">
+                <div class="grid">
+                  <div class="field wide"><label>Ibyemeranyijweho bishya (igikorwa gishya)</label><textarea data-key="newAction">${esc(d.newAction || '')}</textarea></div>
+                  <div class="field"><label>Ushinzwe</label><input data-key="actionOwner" value="${esc(d.actionOwner || '')}"></div>
+                  <div class="field"><label>Deadline (Igihe ntarengwa)</label><input type="date" data-key="actionDeadline" value="${esc(d.actionDeadline || '')}"></div>
+                </div>
               </div>
             `;
           }
@@ -1098,7 +1124,7 @@
               ${hasRich ? '<span class="card-progress"></span>' : ''}
             </div>
             ${formFieldsHtml}
-            <div class="photo-block">
+            <div class="photo-block step-block" data-title="Amafoto">
               <div class="photo-head"><h4>📷 Amafoto</h4><span class="photo-count"></span></div>
               <div class="photo-actions no-print">
                 <button type="button" class="btn secondary small photo-camera">📷 Fata ifoto</button>
@@ -1135,7 +1161,77 @@
           if (hasRich) mountSampleFields(card, target, type);
           mountPhotos(card, target);
           container.append(card);
+          setupStepper(card, target);
         });
+        // «Umuhigo ukurikira» ujyana ku ikarita ikurikira.
+        [...container.children].forEach((card, i, all) => { card._nextCard = all[i + 1] || null; });
+      }
+
+      // Kuzuza agace kamwe ku kandi (Ibanza / Ikurikira) aho gusimbuka hasi no hejuru.
+      function setupStepper(card, target) {
+        const steps = () => [...card.querySelectorAll(".rich-mount .sfield, .step-block")];
+        const titleOf = (el) => el.classList.contains("sfield") ? (el.querySelector(".sfield-title") || {}).textContent || "" : el.dataset.title || "";
+        const isDone = (el) => {
+          if (el.classList.contains("sfield")) return String((target.details || {})[el.dataset.field] ?? "").trim() !== "";
+          if (el.classList.contains("photo-block")) return !!el.querySelector(".photo-grid").children.length || Number((target.details || {}).photoCount) > 0;
+          return [...el.querySelectorAll("[data-key]")].some((input) => String(input.value || "").trim() !== "");
+        };
+        let current = 0;
+        const bar = document.createElement("div");
+        bar.className = "step-bar no-print";
+        const nav = document.createElement("div");
+        nav.className = "step-nav no-print";
+        const back = document.createElement("button");
+        back.type = "button"; back.className = "btn secondary"; back.textContent = "← Ibanza";
+        const next = document.createElement("button");
+        next.type = "button"; next.className = "btn primary";
+        nav.append(back, next);
+        card.querySelector(".repeat-card-header").after(bar);
+        card.append(nav);
+
+        function paintDots() {
+          const list = steps();
+          const dots = bar.querySelector(".step-dots");
+          if (!dots) return;
+          [...dots.children].forEach((dot, i) => {
+            dot.classList.toggle("done", !!list[i] && isDone(list[i]));
+            dot.classList.toggle("current", i === current);
+          });
+        }
+        function refresh() {
+          const list = steps();
+          if (!list.length) { bar.replaceChildren(); nav.classList.add("step-hidden"); return; }
+          nav.classList.remove("step-hidden");
+          current = Math.min(Math.max(current, 0), list.length - 1);
+          list.forEach((el, i) => el.classList.toggle("step-hidden", i !== current));
+          card.querySelectorAll(".sample-note").forEach((note) => note.classList.toggle("step-hidden", current !== 0));
+          const title = document.createElement("div");
+          title.className = "step-bar-title";
+          title.textContent = "Agace " + (current + 1) + " kuri " + list.length + ": " + titleOf(list[current]);
+          const dots = document.createElement("div");
+          dots.className = "step-dots";
+          list.forEach((el, i) => {
+            const dot = document.createElement("button");
+            dot.type = "button"; dot.className = "step-dot"; dot.textContent = String(i + 1); dot.title = titleOf(el);
+            dot.addEventListener("click", () => { current = i; refresh(); });
+            dots.append(dot);
+          });
+          bar.replaceChildren(title, dots);
+          back.disabled = current === 0;
+          next.textContent = current < list.length - 1 ? "Ikurikira →" : (card._nextCard ? "Umuhigo ukurikira →" : "✓ Birangiye");
+          paintDots();
+        }
+        const scrollTo = (el) => el && el.scrollIntoView({ behavior: "smooth", block: "start" });
+        back.addEventListener("click", () => { current -= 1; refresh(); scrollTo(card); });
+        next.addEventListener("click", () => {
+          if (current < steps().length - 1) { current += 1; refresh(); scrollTo(card); return; }
+          if (card._nextCard) scrollTo(card._nextCard); else scrollTo($("memoSection"));
+        });
+        ["input", "change", "click"].forEach((name) => card.addEventListener(name, () => setTimeout(paintDots, 0)));
+        const grid = card.querySelector(".photo-grid");
+        if (grid) new MutationObserver(paintDots).observe(grid, { childList: true });
+        card._steps = { refresh };
+        refresh();
       }
 
       // --- PHOTOS: camera / gallery -> shrink in the browser -> upload -> link to the report ---

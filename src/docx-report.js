@@ -31,9 +31,9 @@ const TYPES = {
     goalHeader: "UMUHIGO WAGENZUWE",
     whoHeader: "ABAGENZUWE",
     whereHeader: "AHO UBUGENZUZI BWAKOREWE",
-    partII: "II. ABAKOZE IGIKORWA",
-    partIII: "III. AMAKURU KU MUHIGO WAGENZUWE",
-    photos: "IV. AMAFOTO Y’UBUGENZUZI",
+    partII: "II. AMAKURU KU MUHIGO WAGENZUWE",
+    partIV: "IV. ABAKOZE IGIKORWA",
+    photos: "III. AMAFOTO Y’UBUGENZUZI",
     widths: [400, 1000, 1400, 1600, 2600, 2600, 1700, 2000, 920],
     headers: ["SN", "Umuhigo", "Icyari giteganyijwe", "Icyakozwe", "Ireme ry’igikorwa na Findings",
       "Itandukaniro n’impamvu", "Ingaruka", "Ingamba zo gukosora", "IFOTO"]
@@ -46,9 +46,9 @@ const TYPES = {
     goalHeader: "UMUHIGO WAKOREWE UBUKANGURAMBAGA",
     whoHeader: "ABAGEZWEHO N’UBUKANGURAMBAGA",
     whereHeader: "AHO UBUKANGURAMBAGA BWAKOREWE",
-    partII: "II. ABAKOZE IGIKORWA",
-    partIII: "III. AMAKURU KU MIHIGO WAKOREWE UBUKANGURAMBAGA",
-    photos: "IV. AMAFOTO Y’UBUKANGURAMBAGA",
+    partII: "II. AMAKURU KU MIHIGO WAKOREWE UBUKANGURAMBAGA",
+    partIV: "IV. ABAKOZE IGIKORWA",
+    photos: "III. AMAFOTO Y’UBUKANGURAMBAGA",
     widths: [465, 1750, 1351, 2681, 1530, 1620, 1440, 1890, 1493],
     headers: ["SN", "Umuhigo", "Ubumenyi basanzwe bafite ku gikorwa", "Ubutumwa/Ibikorwa by’ubukangurambaga",
       "Uko bakiriye ubutumwa n’ubushake bwo kwitabira", "Ibyo basabwa gukora kugira ngo bitabire",
@@ -62,9 +62,9 @@ const TYPES = {
     goalHeader: "UMUHIGO WAKURIKIRANWE",
     whoHeader: "ABASURWE",
     whereHeader: "AHO UBUSURA BWAKOREWE",
-    partII: "II. ABAKOZE IGIKORWA",
-    partIII: "III. AMAKURU KU MUHIGO WAKURIKIRANWE",
-    photos: "IV. AMAFOTO Y’UBUSURA",
+    partII: "II. AMAKURU KU MUHIGO WAKURIKIRANWE",
+    partIV: "IV. ABAKOZE IGIKORWA",
+    photos: "III. AMAFOTO Y’UBUSURA",
     widths: [400, 1100, 1500, 2100, 1300, 2400, 2400, 1900, 1120],
     headers: ["SN", "Umuhigo", "Raporo y’ubushize", "Inama yatanzwe ubushize", "Yashyizwe mu bikorwa?",
       "Impamvu niba itarakozwe", "Ibyemeranyijweho (igikorwa gishya)", "Ushinzwe na Deadline", "IFOTO"]
@@ -576,9 +576,6 @@ async function buildReportDocx(rawReports, options = {}) {
     locationTable(config, reports),
     para("", { after: 160 }),
     para([run(config.partII, { font: SANS, size: 22, bold: true })], { after: 120, keepNext: true }),
-    staffParticipantsTable(rawReports, options),
-    para("", { after: 160 }),
-    para([run(config.partIII, { font: SANS, size: 22, bold: true })], { after: 120, keepNext: true }),
     new Table({
       width: { size: 14220, type: WidthType.DXA },
       columnWidths: config.widths,
@@ -586,7 +583,14 @@ async function buildReportDocx(rawReports, options = {}) {
         new TableRow({ tableHeader: true, children: config.headers.map((text, index) => cell(text, config.widths[index], { bold: true, shaded: true, alignment: AlignmentType.CENTER, size: 16 })) }),
         ...detailRows(type, reports, config.widths).map((row) => row)
       ]
-    }),
+    })
+  ];
+
+  // Itondekanya: I. Icyiciro n’umuhigo, II. Amakuru ku muhigo, III. Amafoto, IV. Abakoze igikorwa (hanyuma itariki n’umukono).
+  const staffAndSignature = [
+    para("", { after: 160 }),
+    para([run(config.partIV, { font: SANS, size: 22, bold: true })], { after: 120, keepNext: true }),
+    staffParticipantsTable(rawReports, options),
     para([run("Bikorewe Cyuve kuwa " + reportDate)], { alignment: AlignmentType.CENTER, before: 160, after: 120 }),
     ...blank(4),
     new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 0 }, children: [run(staffName, { bold: true })] }),
@@ -606,7 +610,7 @@ async function buildReportDocx(rawReports, options = {}) {
     sections: [
       { properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440, header: 708, footer: 708 } } }, footers: { default: footer() }, children: memo },
       { properties: landscape, footers: { default: footer() }, children: report },
-      { properties: landscape, footers: { default: footer() }, children: photoSection(config, reports, options.getPhoto) }
+      { properties: landscape, footers: { default: footer() }, children: [...photoSection(config, reports, options.getPhoto), ...staffAndSignature] }
     ]
   });
   return Packer.toBuffer(doc);

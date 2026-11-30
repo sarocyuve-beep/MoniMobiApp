@@ -1,5 +1,12 @@
 # Changelog
 
+## 30/11/2026: ibyitegererezo 3 bitandukanye, Next muri Group III, itondekanya rya Word
+
+- **Ibyitegererezo:** buri muhigo ubu ufite ibyitegererezo **3 bitandukanye** kuri Mobilization na Monitoring (mbere byari 1–3, kenshi bisa 100%). Icya 1 ni icyakuwe muri docx; 2 na 3 ni uburyo butandukanye (Mobilization: inama y'abaturage / gusura ingo / abayobozi n'abahuza; Monitoring: isuzuma rusange / kugenzura aho bikorerwa / ibiganiro n'abagenerwabikorwa). Buri cyitegererezo kigira izina (label). Byakozwe na `expand-samples.js`.
+- **Ubwoko bw'uruzinduko** ubu buri hejuru, ako kanya nyuma y'umutwe wa raporo.
+- **Group III:** kuzuza agace kamwe ku kandi hakoreshejwe «Ikurikira →» / «← Ibanza» (hamwe n'utudomo tw'agace, ibimaze kuzuzwa bigaragara). Bikora ku bwoko bwose uko ari butatu; amafoto ni agace ka nyuma.
+- **Word:** I. Icyiciro n'umuhigo, II. Amakuru ku muhigo, III. Amafoto (labeled photos), IV. Abakoze igikorwa; hanyuma itariki n'umukono.
+
 ## 26/11/2026: memo ngufi (ubukangurambaga, ubugenzuzi, follow-up)
 
 - Memo ubu igizwe n'intangiriro (umutwe wa raporo, itariki, akagari n'umudugudu), urutonde rw'umuhigo/imihigo (ikurikira «umuhigo ukurikira» cyangwa «imihigo ikurikira»), n'umwanzuro uhamye ku buryo bwa buri bwoko.
